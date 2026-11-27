@@ -42,7 +42,7 @@ python -m alembic -c alembic.ini upgrade head
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-The API health check is [http://localhost:8000/health](http://localhost:8000/health). API documentation is at [http://localhost:8000/api/v1/docs](http://localhost:8000/api/v1/docs).
+The API health check is [http://localhost:8000/api/v1/health](http://localhost:8000/api/v1/health). API documentation is at [http://localhost:8000/api/v1/docs](http://localhost:8000/api/v1/docs).
 
 ### 2. Start the frontend
 
