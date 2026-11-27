@@ -29,17 +29,14 @@ def run_migrations_online() -> None:
         hide_parameters=True,
     )
     try:
-        with engine.connect() as connection:
-            lock_key = 70811017
+        # Own the outer transaction: the lock query starts a transaction before
+        # Alembic configures its context, so Alembic will not commit it for us.
+        with engine.begin() as connection:
             if connection.dialect.name == "postgresql":
-                connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": lock_key})
-            try:
-                context.configure(connection=connection, target_metadata=Base.metadata)
-                with context.begin_transaction():
-                    context.run_migrations()
-            finally:
-                if connection.dialect.name == "postgresql":
-                    connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key})
+                connection.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": 70811017})
+            context.configure(connection=connection, target_metadata=Base.metadata)
+            with context.begin_transaction():
+                context.run_migrations()
     finally:
         engine.dispose()
 
