@@ -1,0 +1,11 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useWorkspace } from '../../context/WorkspaceContext';
+import type { Product } from '../../types/api';
+import { discountedPrice, formatCurrency, formatQuantity, multiplyQtyAndMoney } from '../../utils/decimal';
+export function GstProducts() {
+  const { client, business, navigate, refreshVersion } = useWorkspace();
+  const [items, setItems] = useState<Product[]>([]); const [error, setError] = useState('');
+  const load = useCallback(async () => { try { let page = 1; let all: Product[] = []; let count = 0; do { const result = await client.listProducts({page, page_size: 100}); all = all.concat(result.items); count = result.meta.total; page++; if (!result.items.length) break; } while (all.length < count); setItems(all.filter(p => Number(p.gst_rate ?? 0) > 0)); } catch (err) {setError(err instanceof Error ? err.message : 'Could not load GST products');} }, [client]);
+  useEffect(() => { void load(); }, [load, refreshVersion]);
+  return <div className="space-y-5"><div><p className="text-sm font-semibold text-emerald-700">TAX CATALOG</p><h1 className="text-2xl font-bold">GST products</h1><p className="mt-1 text-sm text-slate-500">Products with GST, their rates and current stock values.</p></div>{error && <p role="alert" className="text-red-700">{error}</p>}<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(p => <article key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><div className="flex justify-between gap-2"><h2 className="font-bold">{p.name}</h2><span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">{p.gst_rate}% GST</span></div><p className="mt-3 text-sm text-slate-500">{formatQuantity(p.current_stock)} {p.unit} in stock</p><p className="mt-1 text-lg font-bold">{formatCurrency(multiplyQtyAndMoney(p.current_stock, discountedPrice(p.selling_price, p.discount_rate ?? '0')), business?.currency)}</p><p className="text-xs text-slate-500">Stock at selling price before GST</p></article>)}</div>{!items.length && !error && <p className="text-sm text-slate-500">No GST-rated products yet.</p>}<button type="button" onClick={() => navigate('products')} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm text-white">Manage products</button></div>;
+}

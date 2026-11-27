@@ -1,0 +1,36 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# JavaScript and generated builds
+node_modules/
+dist/
+dev-dist/
+coverage/
+.vite/
+
+# Local databases, logs, and editor files
+backend/.local/
+.vercel/
+.vercel-global/
+less-needed/
+contracts/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

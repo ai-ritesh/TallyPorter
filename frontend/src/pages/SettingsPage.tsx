@@ -1,0 +1,15 @@
+import { Settings2, LogOut, Store } from 'lucide-react';
+import { GstSettings } from '../components/qr/GstSettings';
+import { SalesStaffSettings } from '../components/auth/SalesStaffSettings';
+import { BusinessProfileSettings } from '../components/auth/BusinessProfileSettings';
+import { UpiSettings } from '../components/qr/UpiSettings';
+import { useWorkspace } from '../context/WorkspaceContext';
+export function SettingsPage() {
+ const { user, business, dataSourceMode, clearSession, toggleTheme, theme, setConnectionDialogOpen, offlineDrafts, syncOfflineDraft, removeOfflineDraft } = useWorkspace();
+ const sales = dataSourceMode === 'live' && user?.role === 'cashier';
+ return <div className="space-y-5"><header><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">YOUR WORKSPACE</p><h1 className="mt-1 text-2xl font-bold">Settings</h1><p className="text-sm text-slate-500">Your account and shop essentials.</p></header>
+ <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><div className="flex gap-3"><span className="rounded-xl bg-emerald-100 p-3 text-emerald-800"><Store size={22}/></span><div><h2 className="font-bold">{business?.name ?? 'Your shop'}</h2><p className="text-sm text-slate-500">{user?.name} · {user?.email}</p><p className="text-xs text-slate-500">{sales ? 'Sales staff' : 'Admin'} · {dataSourceMode === 'demo' ? 'Sample preview' : 'Live account'}</p></div></div><div className="mt-4 flex flex-wrap gap-2"><button onClick={toggleTheme} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">{theme === 'dark' ? 'Light' : 'Dark'} mode</button>{!sales && <button onClick={() => setConnectionDialogOpen(true)} className="flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"><Settings2 size={15}/> Connection</button>}<button onClick={clearSession} className="flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"><LogOut size={15}/> Sign out</button></div></section>
+ {offlineDrafts.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 className="font-semibold">Saved drafts</h2><p className="text-xs text-slate-500">Submit these when your connection is available.</p><div className="mt-3 space-y-2">{offlineDrafts.map(d => <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"><div><p>{d.summary}</p><p className="text-xs text-slate-500">{d.status}{d.lastError ? ` · ${d.lastError}` : ''}</p></div><div className="flex gap-2">{d.status !== 'synced' && <button onClick={() => void syncOfflineDraft(d.id)} className="rounded bg-emerald-700 px-3 py-1 text-white">Submit</button>}<button onClick={() => removeOfflineDraft(d.id)} className="rounded border px-3 py-1">Remove</button></div></div>)}</div></section>}
+ {!sales && <><BusinessProfileSettings/><UpiSettings/><GstSettings/><SalesStaffSettings/></>}
+ </div>;
+}
