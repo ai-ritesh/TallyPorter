@@ -25,6 +25,7 @@ coverage/
 
 # Local databases, logs, and editor files
 backend/.local/
+.local/
 .vercel/
 .vercel-global/
 less-needed/
@@ -34,3 +35,14 @@ contracts/
 Thumbs.db
 .idea/
 .vscode/
+
+# Experiments and exported business data
+/experiments/
+/scratch/
+/backups/
+/exports/
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.db

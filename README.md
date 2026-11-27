@@ -10,6 +10,16 @@ Tallyporter is a business-management application for small retailers. It include
 
 Local database files, virtual environments, dependency folders, build output, logs, and credentials are not part of the deployable source. Keep `.env` files private; only the `.env.example` templates belong in GitHub.
 
+## Files to upload to GitHub
+
+Keep `backend/app/`, `backend/alembic/`, `backend/tests/`, backend requirements and configuration, `frontend/src/`, `frontend/public/`, frontend package files and configuration, startup scripts, `README.md`, `.gitignore`, `.vercelignore`, and `vercel.json`. The package lock and database migration history are required for repeatable installs and database upgrades.
+
+The root `.gitignore` excludes `.env` secrets, `.vercel/`, `.vercel-global/`, `less-needed/`, archived contracts, installed dependencies, compiled output, local database directories, logs, database dumps, backups, exports, and dedicated `experiments/` and `scratch/` folders. Place future experimental files in `experiments/` or `scratch/` to keep them out of commits. Do not copy business data into application source folders.
+
+`frontend/src/api/demoClient.ts` is used by the application's Sample Store Preview and must stay with the source while that feature exists. Backend tests are development source; they do not contain the local PostgreSQL database. Vercel excludes tests and development files separately using `.vercelignore`.
+
+Before committing, review `git status --short` and `git diff --cached --name-only` to see the files being uploaded. Ignore rules do not remove files that have already been committed.
+
 ## Run locally on Windows
 
 Use two PowerShell windows from the project folder.
