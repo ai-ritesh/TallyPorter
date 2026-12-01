@@ -95,6 +95,10 @@ For a UPI sale, the salesperson confirms the order, the API records the sale wit
 
 ## Security and data
 
+Public login requests have a shared PostgreSQL budget of 30 attempts per client address and 10 per normalized email in a 15-minute fixed window. Admin and salesperson signup each allow 5 requests per address per window. Limits apply before password hashing, return HTTP 429 with `Retry-After`, and expire automatically. Clients behind the same network may share the address budget; account limits also apply across addresses. The app uses the ASGI client address and does not read arbitrary `X-Forwarded-For` headers; configure trusted proxies correctly at the hosting layer.
+
+Apply migrations through `0018_auth_rate_limits` before running this version (`AUTO_MIGRATE=true` applies them at API startup). API responses use `Cache-Control: no-store`. CSV export neutralizes formula-leading text. These controls complement deployment firewall limits; they do not replace bank payment verification, malware scanning, monitoring, or tested database backups.
+
 - Never commit `.env`, database URLs, passwords, bearer tokens, or production credentials.
 - Use HTTPS and production-only CORS origins when hosting publicly.
 - Keep business records in PostgreSQL and back up the database independently of the application deployment.

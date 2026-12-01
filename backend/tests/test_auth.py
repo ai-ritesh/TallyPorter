@@ -43,10 +43,12 @@ def test_register_login_logout_and_business_isolation(settings):
         assert new_owner_context.json()["data"]["business"]["name"] == "New Shop"
         response = client.post("/api/v1/auth/login", json={"email": payload["email"], "password": payload["password"], "role": "admin"})
         assert response.status_code == 200, response.text
+        assert response.headers["cache-control"] == "no-store"
         token = response.json()["data"]["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
         me = client.get("/api/v1/auth/me", headers=headers)
         assert me.status_code == 200
+        assert me.headers["cache-control"] == "no-store"
         assert me.json()["data"]["business"]["name"] == "My Shop"
         assert client.put('/api/v1/auth/business/upi', headers=headers, json={'upi_id': 'ritesh7503@ybl'}).status_code == 200
         assert client.get('/api/v1/auth/me', headers=headers).json()['data']['business']['upi_id'] == 'ritesh7503@ybl'

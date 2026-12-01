@@ -54,6 +54,6 @@ def test_postgres_migration_and_session(settings, monkeypatch):
         with TestClient(app) as client:
             response = client.get("/api/v1/_test/database")
         assert response.status_code == 200
-        assert response.json() == {"revision": "0017_sale_payment_status"}
+        assert response.json() == {"revision": "0018_auth_rate_limits"}
     finally:
         command.downgrade(config, "base")

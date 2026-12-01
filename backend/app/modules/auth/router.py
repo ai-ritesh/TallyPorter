@@ -15,6 +15,7 @@ from app.api.dependencies import get_db_session
 from app.core.security import BusinessContext, require_development_context
 from app.modules.auth.models import Business, LoginSession, Membership, User
 from app.modules.auth.passwords import hash_password, verify_password
+from app.modules.auth.rate_limit import enforce_auth_limit
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 Database = Annotated[Session, Depends(get_db_session)]
@@ -51,7 +52,8 @@ def issue_session(session: Session, user_id: str, business_id: str) -> str:
 
 
 @router.post("/register", status_code=201)
-def register(payload: Registration, session: Database) -> dict:
+def register(payload: Registration, session: Database, request: Request) -> dict:
+    enforce_auth_limit(session, request, "register", payload.email)
     name, email = payload.name.strip(), payload.email.strip().casefold()
     if not name or "@" not in email or email.startswith("@") or email.endswith("@"):
         raise HTTPException(status_code=400, detail="Enter a valid name and email")
@@ -82,7 +84,8 @@ class SalesRegistration(BaseModel):
 
 
 @router.post("/sales-register", status_code=201)
-def sales_register(payload: SalesRegistration, session: Database) -> dict:
+def sales_register(payload: SalesRegistration, session: Database, request: Request) -> dict:
+    enforce_auth_limit(session, request, "sales-register", payload.email)
     email, name = payload.email.strip().casefold(), payload.name.strip()
     if not name or "@" not in email or email.startswith("@") or email.endswith("@"):
         raise HTTPException(status_code=400, detail="Enter a valid name and email")
@@ -105,6 +108,7 @@ def sales_register(payload: SalesRegistration, session: Database) -> dict:
 
 @router.post("/login")
 def login(payload: Login, session: Database, request: Request) -> dict:
+    enforce_auth_limit(session, request, "login", payload.email)
     user = session.scalar(select(User).where(User.email == payload.email.strip().casefold()).with_for_update())
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
